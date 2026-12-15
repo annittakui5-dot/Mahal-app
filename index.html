@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAHAL</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  body{font-family:Georgia,serif;background:#fff7f8;color:#4a2c35;margin:0;padding:24px}
+  .card{max-width:520px;margin:30px auto;background:white;padding:28px;border-radius:24px;box-shadow:0 10px 35px rgba(0,0,0,.08)}
+  h1{text-align:center;letter-spacing:4px}
+  p{text-align:center;line-height:1.6}
+  input,button{width:100%;padding:14px;margin:8px 0;border-radius:14px;border:1px solid #e8cbd2;font-size:16px;box-sizing:border-box}
+  button{background:#b76e79;color:white;border:none;cursor:pointer}
+  button.secondary{background:white;color:#b76e79;border:1px solid #b76e79}
+  #message{text-align:center;font-weight:bold;white-space:pre-wrap}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>MAHAL</h1>
+  <p>A private space made with love.</p>
+
+  <div id="authBox">
+    <input id="name" placeholder="Your name">
+    <input id="email" type="email" placeholder="Email">
+    <input id="password" type="password" placeholder="Password">
+    <button onclick="signUp()">Create account</button>
+    <button class="secondary" onclick="signIn()">Sign in</button>
+  </div>
+
+  <div id="spaceBox" class="hidden">
+    <p id="welcome"></p>
+    <button onclick="createSpace()">Create our space</button>
+    <input id="inviteCode" placeholder="Invite code from your partner">
+    <button class="secondary" onclick="joinSpace()">Join with invite code</button>
+    <button class="secondary" onclick="signOut()">Sign out</button>
+  </div>
+
+  <p id="message"></p>
+</div>
+
+<script>
+const SUPABASE_URL = "PASTE_YOUR_SUPABASE_URL_HERE";
+const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_KEY_HERE";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const msg = document.getElementById('message');
+
+function show(text){ msg.textContent = text; }
+function val(id){ return document.getElementById(id).value.trim(); }
+
+async function checkUser(){
+  const { data } = await supabaseClient.auth.getUser();
+  const loggedIn = !!data.user;
+  document.getElementById('authBox').classList.toggle('hidden', loggedIn);
+  document.getElementById('spaceBox').classList.toggle('hidden', !loggedIn);
+  if(loggedIn) document.getElementById('welcome').textContent = "Welcome, " + data.user.email;
+}
+async function signUp(){
+  const { error } = await supabaseClient.auth.signUp({ email: val('email'), password: val('password') });
+  show(error ? error.message : "Account created. Now sign in.");
