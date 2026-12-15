@@ -59,4 +59,16 @@ async function checkUser(){
 }
 async function signUp(){
   const { error } = await supabaseClient.auth.signUp({ email: val('email'), password: val('password') });
-  show(error ? error.message : "Account created. Now sign in.");
+  show(error ? error.message : "Account created. Now sign in.");}
+async function signIn(){
+  const { error } = await supabaseClient.auth.signInWithPassword({ email: val('email'), password: val('password') });
+  if(error) show(error.message); else { show(""); checkUser(); }
+}
+async function signOut(){
+  await supabaseClient.auth.signOut();
+  checkUser();
+}
+checkUser();
+</script>
+</body>
+</html>
