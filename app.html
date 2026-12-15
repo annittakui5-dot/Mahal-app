@@ -95,7 +95,8 @@ loadNotes();
 document.getElementById('welcome').textContent='Welcome, '+(user.user_metadata.display_name||user.email);
 }
 }
-async function loadNotes(){
+async function loadNotes(){const u=await supabaseClient.auth.getUser();
+const myId=u.data.user?u.data.user.id:null;
 const r=await supabaseClient.from('notes').select('*').eq('space_id',currentSpace).order('created_at',{ascending:false});
 const box=document.getElementById('notesList');
 box.innerHTML='';
@@ -110,6 +111,27 @@ const dt=new Date(n.created_at);
 t.textContent=dt.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' · '+dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 }
 d.appendChild(t);
+if(n.author_id===myId){
+const eb=document.createElement('button');
+eb.textContent='✏️ Edit';
+eb.style.cssText='width:auto;padding:4px 10px;margin:6px 6px 0 0;font-size:12px;background:#fff;color:#b83280;border:1px solid #f3a6c8';
+eb.onclick=async function(){
+const nt=prompt('Edit your note:',n.message);
+if(nt===null||nt.trim()==='')return;
+const r2=await supabaseClient.from('notes').update({message:nt.trim()}).eq('id',n.id);
+if(r2.error)msg(r2.error.message);else loadNotes();
+};
+d.appendChild(eb);
+const db=document.createElement('button');
+db.textContent='🗑 Delete';
+db.style.cssText='width:auto;padding:4px 10px;margin-top:6px;font-size:12px;background:#fff;color:#c0392b;border:1px solid #f0b4ac';
+db.onclick=async function(){
+if(!confirm('Delete this note?'))return;
+const r3=await supabaseClient.from('notes').delete().eq('id',n.id);
+if(r3.error)msg(r3.error.message);else loadNotes();
+};
+d.appendChild(db);
+}
 box.appendChild(d);
 });
 if(r.error)msg(r.error.message);
