@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAHAL</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Georgia,serif;background:#fff7f8;color:#4a2c35;margin:0;padding:24px}
+.card{max-width:520px;margin:30px auto;background:white;padding:28px;border-radius:24px;box-shadow:0 10px 35px rgba(0,0,0,.08)}
+h1{text-align:center;letter-spacing:4px}
+p{text-align:center;line-height:1.6}
+input,button{width:100%;padding:14px;margin:8px 0;border-radius:14px;border:1px solid #e8cbd2;font-size:16px;box-sizing:border-box}
+button{background:#b76e79;color:white;border:none;cursor:pointer}
+button.secondary{background:white;color:#b76e79;border:1px solid #b76e79}
+#message{text-align:center;font-weight:bold}
+.hidden{display:none}
+.note{background:#fff7f8;border:1px solid #e8cbd2;border-radius:14px;padding:12px;margin:8px 0;text-align:left}
+.note b{color:#b76e79}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>MAHAL</h1>
+<p>A private little home for two hearts.</p>
+<div id="authBox">
+<input id="displayName" placeholder="Your name">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="signUp()">Create account</button>
+<button class="secondary" onclick="signIn()">Sign in</button>
+</div>
+<div id="spaceBox" class="hidden">
+<p id="welcome"></p>
+<button id="createBtn" onclick="createSpace()">Create our space</button>
+<input id="inviteCode" placeholder="Invite code">
+<button id="joinBtn" class="secondary" onclick="joinSpace()">Join with invite code</button>
+<div id="notesBox" class="hidden">
+<h3 style="text-align:center">Notes for each other 💛</h3>
+<input id="noteText" placeholder="Write a note...">
+<button onclick="addNote()">Leave note</button>
+<div id="notesList"></div>
+</div>
+<button onclick="signOut()">Sign out</button>
+</div>
+<p id="message"></p>
+</div>
+<script>
+const supabaseClient=window.supabase.createClient('https://ipcayfpyqmjxuthhwyy.supabase.co','sb_publishable_qDd7IuLHjXik29nGiyfGPw_ViPNiIsk');
+let currentSpace=null;
+let currentName='';
+function msg(t){document.getElementById('message').textContent=t;}
+async function signUp(){
+const name=document.getElementById('displayName').value;
+const email=document.getElementById('email').value;
+const password=document.getElementById('password').value;
+const meta={};
+meta.display_name=name;
+const opts={};
+opts.data=meta;
+const res=await supabaseClient.auth.signUp({email:email,password:password,options:opts});
+if(res.error)msg(res.error.message);else msg('Account created. Now sign in.');
+}
+async function signIn(){
+const email=document.getElementById('email').value;
+const password=document.getElementById('password').value;
+const res=await supabaseClient.auth.signInWithPassword({email:email,password:password});
+if(res.error)msg(res.error.message);else checkUser();
+}
+async function signOut(){await supabaseClient.auth.signOut();checkUser();}
+async function checkUser(){
+const res=await supabaseClient.auth.getUser();
+const user=res.data.user;
+document.getElementById('authBox').classList.toggle('hidden',!!user);
+document.getElementById('spaceBox').classList.toggle('hidden',!user);
+if(!user)return;
+const m=await supabaseClient.from('space_members').select('*').eq('user_id',user.id).maybeSingle();
+if(m.data){
+currentSpace=m.data.space_id;
+currentName=m.data.display_name||user.email;
+const mem=await supabaseClient.from('space_members').select('display_name').eq('space_id',m.data.space_id);
+const s=await supabaseClient.from('spaces').select('invite_code').eq('id',m.data.space_id).maybeSingle();
+const names=(mem.data||[]).map(function(x){return x.display_name;}).join(', ');
+const code=(s.data&&s.data.invite_code)||'';
+document.getElementById('welcome').textContent='You are in Mahal, '+currentName+' 💛 Members: '+names+' | Invite code: '+code;
+document.getElementById('createBtn').classList.add('hidden');
+document.getElementById('joinBtn').classList.add('hidden');
+document.getElementById('inviteCode').classList.add('hidden');
+document.getElementById('notesBox').classList.remove('hidden');
+loadNotes();
+}else{
+document.getElementById('welcome').textContent='Welcome, '+(user.user_metadata.display_name||user.email);
+}
+}
+async function loadNotes(){
+const r=await supabaseClient.from('notes').select('*').eq('space_id',currentSpace).order('created_at',{ascending:false});
+const box=document.getElementById('notesList');
+box.innerHTML='';
+(r.data||[]).forEach(function(n){
+const d=document.createElement('div');
+d.className='note';
+const b=document.createElement('b');
+b.textContent=(n.author_name||'Someone')+': ';
+d.appendChild(b);
+d.appendChild(document.createTextNode(n.message||''));
+box.appendChild(d);
+});
+if(r.error)msg(r.error.message);
+}
+async function addNote(){
+const text=document.getElementById('noteText').value.trim();
+if(!text)return;
+const res=await supabaseClient.auth.getUser();
+const row={};
+row.space_id=currentSpace;
+row.author_id=res.data.user.id;
+row.author_name=currentName;
+row.message=text;
+const r=await supabaseClient.from('notes').insert(row);
+if(r.error)msg(r.error.message);
+else{document.getElementById('noteText').value='';msg('Note left 💛');loadNotes();}
+}
+async function createSpace(){
+const res=await supabaseClient.auth.getUser();
+const user=res.data.user;
+const code=Math.random().toString(36).substring(2,8).toUpperCase();
+const row={};
+row.name='Our Space';
+row.invite_code=code;
+row.created_by=user.id;
+const r1=await supabaseClient.from('spaces').insert(row).select().single();
+if(r1.error){msg(r1.error.message);return;}
+const mem={};
+mem.space_id=r1.data.id;
+mem.user_id=user.id;
+mem.display_name=user.user_metadata.display_name||user.email;
+const r2=await supabaseClient.from('space_members').insert(mem);
+if(r2.error)msg(r2.error.message);else checkUser();
+}
+async function joinSpace(){
+const res=await supabaseClient.auth.getUser();
+const user=res.data.user;
+const code=document.getElementById('inviteCode').value.trim().toUpperCase();
+const r1=await supabaseClient.from('spaces').select('*').eq('invite_code',code).single();
+if(r1.error){msg('Space not found. Check the code.');return;}
+const mem={};
+mem.space_id=r1.data.id;
+mem.user_id=user.id;
+mem.display_name=user.user_metadata.display_name||user.email;
+const r2=await supabaseClient.from('space_members').insert(mem);
+if(r2.error)msg(r2.error.message);else checkUser();
+}
+checkUser();
+</script>
+</body>
+</html>
