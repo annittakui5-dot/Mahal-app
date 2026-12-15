@@ -66,10 +66,10 @@ const user=res.data.user;
 document.getElementById('authBox').classList.toggle('hidden',!!user);
 document.getElementById('spaceBox').classList.toggle('hidden',!user);
 if(!user)return;
-const m=await supabaseClient.from('space_members').select('*').eq('user_id',user.id).maybeSingle();
+const m=await supabaseClient.from('space_members').select('*').eq('user_id',user.id).maybeSingle();msg(JSON.stringify(m));
 if(m.data){
 const mem=await supabaseClient.from('space_members').select('display_name').eq('space_id',m.data.space_id);
-const s=await supabaseClient.from('spaces').select('invite_code').eq('id',m.data.space_id).maybeSingle();
+const s=await supabaseClient.from('spaces').select('invite_code').eq('id',m.data.space_id).maybeSingle();msg(JSON.stringify(m));
 const names=(mem.data||[]).map(function(x){return x.display_name;}).join(', ');
 const code=(s.data&&s.data.invite_code)||'';
 document.getElementById('welcome').textContent='You are in Mahal, '+(m.data.display_name||user.email)+' 💛 Members: '+names+' | Invite code: '+code;
