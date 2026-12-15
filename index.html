@@ -68,7 +68,23 @@ async function signOut(){
   await supabaseClient.auth.signOut();
   checkUser();
 }
-checkUser();
+async function createSpace(){
+  const { data } = await supabaseClient.auth.getUser();
+  const code = Math.random().toString(36).slice(2,8).toUpperCase();
+  const id = crypto.randomUUID();
+  const r1 = await supabaseClient.from('spaces').insert({ id:id, invite_code:code, created_by:data.user.id });
+  if(r1.error){ alert(r1.error.message); return; }
+  await supabaseClient.from('space_members').insert({ space_id:id, user_id:data.user.id, display_name:val('name') });
+  document.getElementById('welcome').textContent = 'Your invite code: ' + code;
+}
+async function joinSpace(){
+  const { data } = await supabaseClient.auth.getUser();
+  const code = val('inviteCode').toUpperCase();
+  const r = await supabaseClient.from('spaces').select('*').eq('invite_code', code).single();
+  if(r.error){ alert('Code not found'); return; }
+  await supabaseClient.from('space_members').insert({ space_id:r.data.id, user_id:data.user.id, display_name:val('name') });
+  document.getElementById('welcome').textContent = 'You joined the space!';
+}checkUser();
 </script>
 </body>
 </html>
