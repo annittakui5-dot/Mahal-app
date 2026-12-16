@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mahal ❤️</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:#fff5f7;color:#333}
+header{background:#ff5c8a;color:#fff;text-align:center;padding:28px 16px 32px;border-radius:0 0 28px 28px}
+header h1{margin:0;font-size:38px}
+header p{margin:6px 0 0;opacity:.95;font-size:18px}
+.wrap{padding:16px;max-width:600px;margin:0 auto}
+.card{background:#fff;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 4px 16px rgba(255,92,138,.12)}
+.card h2{color:#e83e7a;margin:0 0 10px;font-size:22px;cursor:pointer}
+.sub{text-align:center;color:#999;font-size:13px;margin:24px 0}
+textarea,input{width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;box-sizing:border-box;margin:6px 0;font-family:inherit;font-size:15px}
+button{background:#ff5c8a;color:#fff;border:0;padding:12px 18px;border-radius:20px;font-weight:700;font-size:15px;cursor:pointer}
+button.sec{background:#fff;color:#ff5c8a;border:2px solid #ff5c8a}
+.big{font-size:28px;font-weight:900;text-align:center;color:#e83e7a;margin:8px 0}
+.center{text-align:center}
+.reason{background:#fffafa;border-left:4px solid #ff5c8a;border-radius:14px;padding:11px;margin:9px 0}
+details{margin:8px 0}
+summary{font-weight:700;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+details p{line-height:1.65;font-size:15px}
+.note{background:#fff0f4;padding:10px;border-radius:12px;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid img{width:100%;border-radius:14px;aspect-ratio:1;object-fit:cover}
+</style>
+</head>
+<body>
+<header>
+<h1>Mahal ❤️</h1>
+<p>my home, my person, my forever</p>
+</header>
+
+<div class="wrap">
+
+<!-- MEMORIES -->
+<div class="card">
+<h2 onclick="show('memories')">📸 Our Memories</h2>
+<div id="memories">
+<div id="photoGrid" class="grid"></div>
+<p style="color:#888;font-size:14px" id="photoMsg">No photos yet - add our first one below 💕</p>
+<input id="photoUrl" placeholder="Paste a photo link...">
+<button onclick="addPhoto()">Add Photo 💕</button>
+</div>
+</div>
+
+<!-- PRAYERS -->
+<div class="card">
+<h2 onclick="show('prayers')">🙏 Prayers for Spencer - 100</h2>
+<div id="prayers" style="display:none">
+<p class="center">Tap one to read it. 1 prayer for you every day, my love.</p>
+<div id="prayerList"></div>
+</div>
+</div>
+
+<!-- LETTERS -->
+<div class="card">
+<h2 onclick="show('letters')">💌 Open Me When... 100 Letters</h2>
+<div id="letters" style="display:none">
+<p class="center">For every mood, every moment.</p>
+<div id="letterList"></div>
+</div>
+</div>
+
+<!-- LEAVE A NOTE -->
+<div class="card">
+<h2>✍️ Leave a Note</h2>
+<textarea id="noteInput" rows="3" placeholder="Write something sweet..."></textarea>
+<button onclick="sendNote()">Send 💌</button>
+<div id="notes"></div>
+</div>
+
+<p class="sub">a private little home for us ❤️</p>
+</div>
+
+<script>
+function show(id){
+  let el=document.getElementById(id);
+  el.style.display = el.style.display==='none' ? 'block' : 'none';
+}
+
+// --- MEMORIES - fixed, no more stuck loading ---
+let photos = JSON.parse(localStorage.getItem('mahal_photos')||'[]');
+function renderPhotos(){
+  let g=document.getElementById('photoGrid');
+  g.innerHTML='';
+  photos.forEach(u=>{
+    let img=document.createElement('img'); img.src=u; g.appendChild(img);
+  });
+  document.getElementById('photoMsg').style.display = photos.length?'none':'block';
+}
+function addPhoto(){
+  let v=document.getElementById('photoUrl').value.trim();
+  if(!v) return alert('Paste a photo link first 💕');
+  photos.push(v); localStorage.setItem('mahal_photos',JSON.stringify(photos));
+  document.getElementById('photoUrl').value=''; renderPhotos();
+}
+renderPhotos();
+
+// --- PRAYERS 100 ---
+let prayerTopics=["for your peace","for your strength","for your work","for your health","for your heart","for your dreams","for your family","for your protection","for your joy","for your future"];
+let pl=document.getElementById('prayerList');
+for(let i=1;i<=100;i++){
+  let t=prayerTopics[i%prayerTopics.length];
+  pl.innerHTML+=`<details><summary>Prayer ${i} - ${t}</summary><p>Dear God, today I pray for Spencer ${t}. Keep him, guide him, bless him. Let him feel how much he is loved. Amen. ❤️<br><br>- Your Mahal</p></details>`;
+}
+
+// --- LETTERS 100 ---
+let letterTopics=["you miss me","you're sad","you can't sleep","you're happy","you're angry at me","you need a hug","you're stressed","you miss us","it's your birthday","you feel far from me"];
+let ll=document.getElementById('letterList');
+for(let i=1;i<=100;i++){
+  let t=letterTopics[i%letterTopics.length];
+  ll.innerHTML+=`<details><summary>Open Me When ${t} - Letter ${i}</summary><p>My love, if you're reading this, it means you needed me. I'm here. I'm always here. You are my home, my person, my forever. I love you more than yesterday, less than tomorrow. ❤️<br><br>Forever yours,<br>Mahal</p></details>`;
+}
+
+// --- NOTES ---
+let notes = JSON.parse(localStorage.getItem('mahal_notes')||'[]');
+function renderNotes(){
+  document.getElementById('notes').innerHTML = notes.map(n=>`<div class="note">${n}</div>`).join('');
+}
+function sendNote(){
+  let v=document.getElementById('noteInput').value.trim();
+  if(!v) return;
+  notes.unshift(v); localStorage.setItem('mahal_notes',JSON.stringify(notes));
+  document.getElementById('noteInput').value=''; renderNotes();
+  alert('Sent with love 💌');
+}
+renderNotes();
+</script>
+</body>
+</html>
