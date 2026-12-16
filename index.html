@@ -24,7 +24,8 @@ button{background:#ff5c8a;color:#fff;border:0;padding:12px 18px;border-radius:20
 #who{font-weight:700;margin-top:8px}
 </style></head><body>
 
-<div id="loginScreen"><div class="loginBox"><h1>Mahal ❤️</h1><p>my home, my person, my forever</p><p style="margin-top:20px">Who is opening Mahal?</p><button onclick="loginAs('Annitta')">💖 I'm Annitta</button><button onclick="loginAs('Spencer')" style="background:#6c5ce7">💙 I'm Spencer</button><p class="sub">Tap one to sign in<br>No password, just us</p></div></div>
+<div id="loginScreen"><div class="loginBox"><h1>Mahal ❤️</h1><p>my home, my person, my forever</p><p style="margin-top:20px">Who is opening Mahal?</p><<button id="btnA" ontouchstart="loginAs('Annitta')" onclick="loginAs('Annitta')">💖 I'm Annitta</button><button id="btnS" ontouchstart="loginAs('Spencer')" onclick="loginAs('Spencer')" 
+ style="background:#6c5ce7">💙 I'm Spencer</button><p class="sub">Tap one to sign in<br>No password, just us</p></div></div>
 
 <header><h1>Mahal ❤️</h1><p>my home, my person, my forever</p><p id="who"></p><button onclick="logout()" style="background:#fff;color:#ff5c8a;padding:8px 16px;border-radius:20px;font-weight:700;margin-top:8px;border:0">Sign Out</button><br><button id="installBtn">📱 Install App</button></header>
 <div class="wrap">
